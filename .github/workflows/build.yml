@@ -40,6 +40,9 @@ jobs:
           mkdir -p android/app/src/main/res/values
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="rafta_renk">#058a8e</color></resources>\n' > android/app/src/main/res/values/rafta_renk.xml
           grep -c ic_stat_rafta android/app/src/main/AndroidManifest.xml
+          # Raf etiketi okutmak icin kamera izni
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera" android:required="false"/><application#' android/app/src/main/AndroidManifest.xml
+          grep -c "permission.CAMERA" android/app/src/main/AndroidManifest.xml
       - name: Uygulama simgesi
         continue-on-error: true
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#058a8e' --splashBackgroundColor '#ffffff'
