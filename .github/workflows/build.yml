@@ -43,6 +43,12 @@ jobs:
       - name: Uygulama simgesi
         continue-on-error: true
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#058a8e' --splashBackgroundColor '#ffffff'
+      - name: Kendi simgelerimiz (Android 8+ uyarlanabilir simge dahil)
+        run: |
+          R=android/app/src/main/res
+          rm -f $R/drawable*/ic_launcher_foreground.xml $R/drawable*/ic_launcher_background.xml $R/mipmap-*/ic_launcher*
+          cp -r android-ikon/res/. $R/
+          ls $R/mipmap-anydpi-v26 && cat $R/mipmap-anydpi-v26/ic_launcher.xml
       - name: Kopyala
         run: npx cap sync android
       - name: Sabit imzayi kullan (guncellemeler eskisinin uzerine kurulsun)
