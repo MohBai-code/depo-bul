@@ -192,6 +192,10 @@ summary .lk svg{width:12px;height:12px}.acik summary .lk{background:color-mix(in
 .nokta{width:9px;height:9px;border-radius:50%;background:var(--yel);animation:pl .8s ease-in-out infinite alternate}
 .sorbtn{border-color:#ff6a13;color:#ff6a13}
 .srch{display:flex;gap:10px;align-items:stretch}.srch #q{flex:1;min-width:0;width:auto}
+.sesb{position:absolute;right:78px;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,#058a8e 12%,#fff);color:#058a8e;display:grid;place-items:center;cursor:pointer}.sesb[hidden]{display:none}.sesb svg{width:24px;height:24px}
+.sesb.dinliyor{background:#e5484d;color:#fff;animation:sesnab 1.1s ease-in-out infinite}@keyframes sesnab{0%,100%{box-shadow:0 0 0 0 #e5484d88}50%{box-shadow:0 0 0 10px #e5484d00}}
+@media (prefers-reduced-motion:reduce){.sesb.dinliyor{animation:none}}
+.srch #q.sesli{padding-right:58px}
 .mbtn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:62px;border:0;border-radius:14px;background:#fff;color:#058a8e;font:700 12px Barlow,sans-serif;cursor:pointer}.mbtn svg{width:26px;height:26px}.mbtn:active{transform:scale(.96)}
 .mmask{position:fixed;inset:0;z-index:45;background:#0008;display:flex;align-items:flex-end;justify-content:center}.mmask[hidden]{display:none}
 .msheet{background:var(--panel);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom));animation:mup .26s cubic-bezier(.2,.8,.3,1)}
@@ -219,6 +223,7 @@ body.sayfada{overflow:hidden}
   <div class="srch">
     <svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     <input id="q" type="search" name="urun-ara" inputmode="search" enterkeyhint="search" placeholder="Ürün ara…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Ürün ara">
+    <button id="sesBtn" class="sesb" type="button" aria-label="Sesli ara" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="menuBtn" class="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Menü</span></button>
     <ul id="sug" hidden></ul>
   </div>
@@ -581,7 +586,7 @@ $("res").addEventListener("click",e=>{const s=e.target.closest("[data-show]");if
 const ESANLAM=[["civata","cvt","bulon","civta"],["somun","smn"],["pul","rondela","rondel","rondelle"],["dubel","dubl"],["paslanmaz","inox","inoks","pslnmz","paslnmz","ss"],["galvaniz","galvanizli","galv","galvanize","galvanizle"],["imbus","imbuslu","alyan","alyanli","allen"],["tirfon","trifon","tirifon"],["vida","vd"],["matkap","mtkp"],["celik","clk"],["silikon","slkn"],["kelebek","klbk"],["akrilik","akrlk"],["sunta","snt"],["metrik","mtrk"]];
 const ES={};for(const g of ESANLAM)for(const w of g)ES[w]=g[0];
 const aNorm=s=>norm(s).replace(/(\d),(\d)/g,"$1.$2").replace(/[×*]/g,"x").replace(/(\d)\s*x\s*(?=\d)/g,"$1x").replace(/\bm\s+(?=\d)/g,"m").replace(/(\d)(mm|cm|lt|kg|gr|m)\b/g,"$1 $2").replace(/[^a-z0-9.x ]+/g," ").replace(/\.(?!\d)/g," ").replace(/\s+/g," ").trim();
-const aTok=s=>{const t=aNorm(s);return t?t.split(" ").map(w=>ES[w]||w):[]};
+const aTok=s=>{const t=aNorm(s);return t?t.split(" ").map(w=>w.replace(/^(m?\d+(?:\.\d+)?)x$/,"$1")).filter(w=>w&&w!=="x").map(w=>ES[w]||w):[]};
 function aMesafe(a,b,lim){if(Math.abs(a.length-b.length)>lim)return lim+1;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
   for(let i=1;i<=a.length;i++){let en=1e9;for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;let v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v;if(v<en)en=v}if(en>lim)return lim+1}return d[a.length][b.length]}
 const rakamli=t=>/\d/.test(t);
@@ -980,6 +985,56 @@ $("gYok").addEventListener("click",e=>{const b=e.target.closest("[data-gara]");i
 $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-gurun]");if(!b)return;const p=prodById(b.dataset.gurun);if(!p){toast("Bu ürün artık listede yok");return}sayfaKapat();setTimeout(()=>{qi.value=p.ad;show(p,true);$("res").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},120)});
 
 
+
+/* ---------- sesli arama ---------- */
+const SES_SAYI={sifir:0,bir:1,iki:2,uc:3,dort:4,dord:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10,yirmi:20,otuz:30,kirk:40,elli:50,altmis:60,yetmis:70,seksen:80,doksan:90,yuz:100,bin:1000};
+const SES_EK=["ye","ya","e","a"];
+function sesSayi(w){const n=norm(w).replace(/'/g,"");if(n in SES_SAYI)return{v:SES_SAYI[n],ek:false};
+  for(const e of SES_EK)if(n.endsWith(e)&&n.slice(0,-e.length) in SES_SAYI)return{v:SES_SAYI[n.slice(0,-e.length)],ek:true};return null}
+function sesNorm(t){const W=String(t||"").toLocaleLowerCase("tr").replace(/[.,!?]+$/,"").split(/\s+/).filter(Boolean),out=[];let acc=null,tek=0;
+  const bosalt=x=>{if(acc!==null){if(!(acc===1&&tek===1&&!x))out.push(String(acc)+(x||""));acc=null;tek=0}};
+  for(let i=0;i<W.length;i++){const w=W[i],n=norm(w).replace(/'/g,"");
+    let m=w.match(/^(\d+(?:[.,]\d+)?)'?(ye|ya|e|a)$/);if(m){bosalt();out.push(m[1]+"x");continue}
+    const s=sesSayi(w);
+    if(s&&acc!==null&&s.v<100&&((s.v>=10&&acc%100!==0)||(s.v<10&&acc%10!==0)))bosalt();
+    if(s){if(s.v>=100)acc=(acc||1)*s.v;else acc=(acc||0)+s.v;tek++;if(s.ek)bosalt("x");continue}
+    if(/^\d/.test(w)&&acc!==null&&acc>=10&&acc%10===0&&/^\d$/.test(w)){acc+=+w;tek++;continue}
+    bosalt();
+    if(["tane","adet","lazim","bul","ara","goster","mi","var","bana","kac"].includes(n))continue;
+    if(["carpi","kere","iks","x"].includes(n)){out.push("x");continue}
+    if(["milim","milimetre","mili","milimlik"].includes(n)){out.push("mm");continue}
+    if(["santim","santimetre"].includes(n)){out.push("cm");continue}
+    if(n==="virgul"&&out.length&&/\d$/.test(out[out.length-1])&&i+1<W.length){out[out.length-1]+=".";continue}
+    if((n==="em"||n==="m")&&i+1<W.length&&(sesSayi(W[i+1])||/^\d/.test(W[i+1]))){out.push("m");continue}
+    out.push(w)}
+  bosalt();return out.join(" ").replace(/(\d)\.\s+(\d)/g,"$1.$2").replace(/\bm\s+(?=\d)/g,"m").replace(/(\d)\s*x\s*(?=\d)/g,"$1x").replace(/\s+/g," ").trim()}
+function sesSec(alts){alts=(alts||[]).filter(Boolean);for(const a of alts){const q=sesNorm(a),r=find(q);if(r.length&&!r.yakin)return q}return alts.length?sesNorm(alts[0]):""}
+const SES_WEB=window.SpeechRecognition||window.webkitSpeechRecognition;
+const sesYerel=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition);
+let SES=null;
+function sesGoster(q){qi.value=q;qi.dispatchEvent(new Event("input"))}
+function sesBitti(alts,hata){if(!SES)return;const s=SES;SES=null;clearTimeout(s.zam);$("sesBtn").classList.remove("dinliyor");$("sesBtn").setAttribute("aria-pressed","false");qi.placeholder="Ürün ara…";
+  if(hata){toast(hata);return}const q=sesSec(alts&&alts.length?alts:s.son);
+  if(!q){toast("Ses anlaşılmadı, tekrar dene");return}sesGoster(q);const r=find(q);if(r.length===1&&!r.yakin)setTimeout(()=>pick(r[0]),350)}
+async function sesBasla(){if(SES){SES.dur();return}
+  sug.hidden=true;qi.value="";
+  if(sesYerel()){const P=window.Capacitor.Plugins.SpeechRecognition;
+    try{const a=await P.available();if(!a.available){toast("Bu telefonda ses tanıma yok (Google uygulaması gerekli)");return}
+      let iz=await P.checkPermissions();if(iz.speechRecognition!=="granted")iz=await P.requestPermissions();if(iz.speechRecognition!=="granted"){toast("Mikrofon izni verilmedi");return}
+      if(!sesBasla.dinle){sesBasla.dinle=1;P.addListener("partialResults",d=>{if(SES&&d.matches&&d.matches.length){SES.son=d.matches;sesGoster(sesNorm(d.matches[0]))}});P.addListener("listeningState",d=>{if(d.status==="stopped")setTimeout(()=>sesBitti(),250)})}
+      SES={son:[],dur:()=>{P.stop().catch(()=>{});setTimeout(()=>sesBitti(),400)}};sesUI();
+      P.start({language:"tr-TR",maxResults:5,partialResults:true,popup:false}).catch(()=>sesBitti(null,SES&&SES.son.length?null:"Ses anlaşılmadı, tekrar dene"))}
+    catch(e){sesBitti(null,"Sesli arama açılamadı");SES=null}return}
+  if(!SES_WEB){toast("Bu tarayıcı sesli aramayı desteklemiyor");return}
+  const r=new SES_WEB();r.lang="tr-TR";r.interimResults=true;r.maxAlternatives=5;r.continuous=false;let son=[],hata=null;
+  r.onresult=e=>{const res=e.results[e.results.length-1];son=[...res].map(x=>x.transcript);if(SES)SES.son=son;sesGoster(sesNorm(son[0]||""))};
+  r.onerror=e=>{hata=e.error==="not-allowed"||e.error==="service-not-allowed"?"Mikrofon izni verilmedi":e.error==="no-speech"?"Ses duyulmadı, tekrar dene":e.error==="network"?"Sesli arama için internet gerekiyor":null};
+  r.onend=()=>sesBitti(son,son.length?null:hata||"Ses anlaşılmadı, tekrar dene");
+  SES={son:[],dur:()=>{try{r.stop()}catch(e){}}};sesUI();try{r.start()}catch(e){sesBitti(null,"Sesli arama açılamadı")}}
+function sesUI(){const b=$("sesBtn");b.classList.add("dinliyor");b.setAttribute("aria-pressed","true");qi.placeholder="Dinliyorum… ürünü söyle";if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+  SES.zam=setTimeout(()=>{if(SES)SES.dur()},12000)}
+if(sesYerel()||SES_WEB){$("sesBtn").hidden=false;qi.classList.add("sesli")}
+$("sesBtn").onclick=sesBasla;
 /* ---------- menü ve sayfalar ---------- */
 const MS=$("mSayfa"),MDS=[...MS.querySelectorAll("details")];var acikSayfa=null;
 const sayfaAd=d=>{const s=d.querySelector("summary").cloneNode(true);s.querySelectorAll(".si,.lk").forEach(x=>x.remove());return s.textContent.trim()};
