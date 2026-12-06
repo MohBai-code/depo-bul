@@ -6,6 +6,7 @@
  */
 const SH_U = 'Urunler', SH_A = 'Ayar', SH_S = 'Sorular', SH_C = 'Cihazlar', SH_D = 'Duyurular';
 const DCOLS = ['id', 'metin', 'yazan', 'zaman', 'aktif'];
+const SH_F = 'Fisler', FCOLS = ['id', 'no', 'firma', 'kalemler', 'not', 'olusturan', 'zaman', 'durum', 'hazirlayan', 'basladi', 'bitti', 'cihaz', 'guncelleme'];
 const SCOLS = ['id', 'urunId', 'urun', 'yer', 'soran', 'zaman', 'durum', 'adet', 'cevaplayan', 'cevapZaman', 'kapali', 'cihaz', 'istenen'];
 const CCOLS = ['cihaz', 'token', 'tip', 'ad', 'zaman'];
 const FB_PROJE = 'koray-rafta', UYG_ADRES = 'https://mohbai-code.github.io/depo-bul/';
@@ -67,9 +68,9 @@ function durum_(v) {
   try { users = a.kullanicilar ? JSON.parse(a.kullanicilar) : []; } catch (e) {}
   const govde = { plan: plan, prods: urunler_(), users: users };
   const ver = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(govde), Utilities.Charset.UTF_8));
-  const sorular = sorular_(), simdi = Date.now(), duyurular = duyurular_();
-  if (v && v === ver) return { ok: true, ver: ver, ayni: true, sorular: sorular, simdi: simdi, duyurular: duyurular };
-  return Object.assign({ ok: true, ver: ver, sorular: sorular, simdi: simdi, duyurular: duyurular }, govde);
+  const sorular = sorular_(), simdi = Date.now(), duyurular = duyurular_(), fisler = fisler_();
+  if (v && v === ver) return { ok: true, ver: ver, ayni: true, sorular: sorular, simdi: simdi, duyurular: duyurular, fisler: fisler };
+  return Object.assign({ ok: true, ver: ver, sorular: sorular, simdi: simdi, duyurular: duyurular, fisler: fisler }, govde);
 }
 function cevap_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
@@ -91,8 +92,9 @@ function gecmis_(gun) {
   }
   return { ok: true, gun: gun, simdi: Date.now(), gecmis: out };
 }
-const SERBEST = { kayit: true, soru: 1, cevap: 1, kapat: 1 };
+const SERBEST = { kayit: true, soru: 1, cevap: 1, kapat: 1, fisBasla: 1, fisBirak: 1, fisBitti: 1 };
 function soruIslem_(op) {
+  if (/^fis/.test(op.t)) { fisIslem_(op, ''); return; }
   const s = sayfa_(SH_S, SCOLS), simdi = new Date();
   if (op.t === 'soru' && op.s && op.s.id) {
     const cid = String(op.s.cid || '').slice(0, 40), ist = Math.round(Number(op.s.istenen)) > 0 ? Math.round(Number(op.s.istenen)) : '';
@@ -136,6 +138,7 @@ function doPost(e) {
         const v = s.getDataRange().getValues(); let bulundu = false;
         for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(op.p.id)) { s.getRange(i + 1, 1, 1, COLS.length).setValues([satir(op.p)]); bulundu = true; break; }
         if (!bulundu) s.appendRow(satir(op.p));
+      } else if (op.t === 'fis' || op.t === 'fisIptal' || op.t === 'fisSevk') { fisIslem_(op, kim);
       } else if (op.t === 'duyuru' && op.d) { duyuruEkle_(op, kim);
       } else if (op.t === 'duyuruKaldir' && op.id) { duyuruKaldir_(op.id);
       } else if (op.t === 'sil' && op.id) {
@@ -232,4 +235,59 @@ function duyuruEkle_(op, kim) {
 function duyuruKaldir_(id) {
   const { s, bas, v } = duyuruSatirlari_();
   for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(id)) s.getRange(bas + i, 5).setValue('hayir');
+}
+
+/* ---------- Sevkiyat fişleri ---------- */
+function fisSatirlari_() {
+  const s = sayfa_(SH_F, FCOLS), son = s.getLastRow();
+  if (son < 2) return { s: s, bas: 2, v: [] };
+  const bas = Math.max(2, son - 299);
+  return { s: s, bas: bas, v: s.getRange(bas, 1, son - bas + 1, FCOLS.length).getValues() };
+}
+function fisNesne_(r) {
+  const zz = x => x instanceof Date ? x.getTime() : (x ? Number(x) || Date.parse(x) || 0 : 0);
+  let k = []; try { k = JSON.parse(r[3] || '[]'); } catch (e) {}
+  return { id: String(r[0]), no: Number(r[1]) || 0, firma: String(r[2]), kalemler: k, not: String(r[4] || ''), olusturan: String(r[5] || ''), zaman: zz(r[6]),
+    durum: String(r[7] || 'bekliyor'), hazirlayan: String(r[8] || ''), basladi: zz(r[9]), bitti: zz(r[10]) };
+}
+function fisler_() {
+  const { v } = fisSatirlari_(), out = [];
+  for (let i = v.length - 1; i >= 0 && out.length < 80; i--) {
+    if (!v[i][0]) continue; const d = String(v[i][7] || 'bekliyor');
+    if (d === 'bekliyor' || d === 'hazirlaniyor' || d === 'hazir') out.push(fisNesne_(v[i]));
+  }
+  return out.reverse();
+}
+function fisIslem_(op, kim) {
+  const { s, bas, v } = fisSatirlari_(), simdi = new Date();
+  const id = String(op.id || (op.f && op.f.id) || ''); if (!id) return;
+  let i = -1; for (let j = 0; j < v.length; j++) if (String(v[j][0]) === id) { i = j; break; }
+  const satir = i >= 0 ? bas + i : 0, r = i >= 0 ? v[i] : null, yaz = (kol, deger) => s.getRange(satir, kol, 1, deger.length).setValues([deger]);
+  const kalemTemiz = a => (Array.isArray(a) ? a : []).slice(0, 80).map(x => ({ u: String(x.u || ''), a: String(x.a || '').slice(0, 80), i: Math.max(0, Math.round(Number(x.i) || 0)), k: x.k === '' || x.k == null ? null : Math.max(0, Math.round(Number(x.k) || 0)) })).filter(x => x.u && x.i > 0);
+  if (op.t === 'fis' && op.f) {
+    const f = op.f, firma = String(f.firma || '').trim().slice(0, 80), kalemler = kalemTemiz(f.kalemler), not = String(f.not || '').slice(0, 300);
+    if (!firma || !kalemler.length) return;
+    if (r) { if (String(r[7]) === 'bekliyor') { yaz(3, [firma, JSON.stringify(kalemler), not]); s.getRange(satir, 13).setValue(simdi); } return; }
+    const tum = s.getLastRow() >= 2 ? s.getRange(2, 2, s.getLastRow() - 1, 1).getValues() : [];
+    const no = tum.reduce((m, x) => Math.max(m, Number(x[0]) || 0), 0) + 1;
+    s.appendRow([id, no, firma, JSON.stringify(kalemler), not, kim, simdi, 'bekliyor', '', '', '', String(f.cid || '').slice(0, 40), simdi]);
+    const top = kalemler.reduce((t, x) => t + x.i, 0);
+    bildirimKuyruk_.push({ haric: String(f.cid || ''), baslik: '🧾 Yeni sevkiyat fişi #' + no + ' · ' + firma, metin: kalemler.length + ' kalem · ' + top + ' adet' + (kim ? ' · ' + kim : ''), etiket: 'f' + id, tur: 'fis' });
+    return;
+  }
+  if (!r) return;
+  const durum = String(r[7] || 'bekliyor'), ad = String(op.ad || '').slice(0, 30);
+  if (op.t === 'fisIptal') yaz(8, ['iptal']);
+  else if (op.t === 'fisSevk') yaz(8, ['sevk']);
+  else if (op.t === 'fisBasla' && (durum === 'bekliyor' || durum === 'hazirlaniyor')) yaz(8, ['hazirlaniyor', ad, simdi]);
+  else if (op.t === 'fisBirak' && durum === 'hazirlaniyor') yaz(8, ['bekliyor', '', '']);
+  else if (op.t === 'fisBitti' && (durum === 'bekliyor' || durum === 'hazirlaniyor')) {
+    let k = []; try { k = JSON.parse(r[3] || '[]'); } catch (e) {}
+    const konan = op.konan || {};
+    k.forEach(x => { if (konan[x.u] !== undefined && konan[x.u] !== '') x.k = Math.max(0, Math.round(Number(konan[x.u]) || 0)); else if (x.k == null) x.k = 0; });
+    s.getRange(satir, 4).setValue(JSON.stringify(k));
+    yaz(8, ['hazir', ad || String(r[8] || ''), r[9] || simdi, simdi]);
+    const eksik = k.filter(x => (x.k || 0) < x.i).length;
+    if (r[11]) bildirimKuyruk_.push({ sadece: String(r[11]), baslik: (eksik ? '⚠️' : '✅') + ' Fiş #' + r[1] + ' hazır · ' + r[2], metin: (ad || 'Depo') + ' hazırladı' + (eksik ? ' · ' + eksik + ' kalem eksik' : ' · hepsi tam'), etiket: 'f' + id, tur: 'fis' });
+  }
 }
