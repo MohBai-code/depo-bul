@@ -234,6 +234,18 @@ summary .lk svg{width:12px;height:12px}.acik summary .lk{background:color-mix(in
 #canli .cs-t{font:800 12px "Barlow Condensed",sans-serif;fill:#b3261e;stroke:var(--panel);stroke-width:3.4px;paint-order:stroke;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){#canli *{animation:none!important}#canli .cs-h{fill-opacity:.6}}
 .sqhar{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#c2332b;margin:2px 0 4px}.sqhar i{width:9px;height:9px;border-radius:50%;background:#e5484d;animation:csNokta 1.1s ease-in-out infinite}@keyframes csNokta{50%{opacity:.25}}
+.ikaz{position:sticky;top:var(--ust);z-index:30;display:flex;align-items:stretch;background:#f5c400;color:#111;padding:6px 0;box-shadow:0 3px 10px #0003;overflow:hidden}
+.ikaz[hidden]{display:none}.ikaz::before,.ikaz::after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(-45deg,#111 0 9px,#f5c400 9px 18px)}.ikaz::before{top:0}.ikaz::after{bottom:0}
+.ikzi{flex:none;display:grid;place-items:center;width:52px;margin:6px 0;background:#111;position:relative;z-index:1;clip-path:polygon(0 0,100% 0,82% 100%,0 100%)}.ikzi svg{width:26px;height:26px}
+.ikzv{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;padding:6px 0;mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.ikzt{display:flex;flex:none;width:max-content;animation:ikzKay 20s linear infinite;will-change:transform}.ikzk{display:flex;flex:none;align-items:center;gap:22px;padding-right:22px;min-width:calc(100vw - 52px)}
+.ikzm{display:inline-flex;flex:none;align-items:baseline;gap:8px;white-space:nowrap}.ikzm b{font:800 20px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase}.ikzm small{font:600 14px Barlow,sans-serif;opacity:.7}.ikzs{font-size:13px;opacity:.6}
+@keyframes ikzKay{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ikaz.in{animation:ikzGir .55s cubic-bezier(.2,.9,.3,1.2)}@keyframes ikzGir{0%{transform:translateY(-110%)}60%{transform:translateY(6%)}80%{transform:translateY(-2%) rotate(-.4deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.ikzt{animation:none;width:auto}.ikzk+.ikzk{display:none}.ikzk{flex-wrap:wrap;min-width:0}.ikzm{white-space:normal}.ikaz.in{animation:none}}
+#duyMetin{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:84px}
+.duyb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 16px}.duyb small{opacity:.6}.duyh{margin:0 0 8px;font:800 18px "Barlow Condensed",sans-serif}
+.duyk{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:10px;background:#f5c40022;border-left:6px solid #f5c400}.duyk>div{flex:1;min-width:0;display:flex;flex-direction:column}.duyk b{overflow-wrap:anywhere}.duyk small{opacity:.65;font-size:13px}
 .mbtn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:62px;border:0;border-radius:14px;background:#fff;color:#058a8e;font:700 12px Barlow,sans-serif;cursor:pointer}.mbtn svg{width:26px;height:26px}.mbtn:active{transform:scale(.96)}
 .mmask{position:fixed;inset:0;z-index:45;background:#0008;display:flex;align-items:flex-end;justify-content:center}.mmask[hidden]{display:none}
 .msheet{background:var(--panel);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom));animation:mup .26s cubic-bezier(.2,.8,.3,1)}
@@ -267,6 +279,7 @@ body.sayfada{overflow:hidden}
     <ul id="sug" hidden></ul>
   </div>
 </header>
+<div id="ikaz" class="ikaz" hidden role="marquee" aria-label="Duyuru"><span class="ikzi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" fill="#f5c400" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="#111"/></svg></span><div class="ikzv"><div class="ikzt" id="ikzT"></div></div></div>
 <div id="menuP" class="mmask" hidden><div class="msheet" role="dialog" aria-modal="true" aria-label="Menü"><div class="mtut" aria-hidden="true"></div><h2>Menü</h2><div id="menuL"></div></div></div>
 <button id="mDon" class="mdon" type="button" hidden></button>
 <div id="tara" hidden role="dialog" aria-modal="true" aria-label="Raf etiketi okut"><video id="taraV" muted playsinline></video><button id="taraX" type="button">Kapat</button><div class="tcer" aria-hidden="true"></div><p id="taraMsg"></p></div>
@@ -305,6 +318,13 @@ body.sayfada{overflow:hidden}
       <div class="gseg" id="gDur" role="group" aria-label="Cevap"><button type="button" data-d="" class="on">Hepsi</button><button type="button" data-d="var">Var</button><button type="button" data-d="yok">Yok</button><button type="button" data-d="bekliyor">Bekleyen</button></div>
       <div class="gara"><input id="gAra" type="search" placeholder="Ürün ya da kişi ara" autocomplete="off" aria-label="Geçmişte ara"><button class="btn" type="button" id="gYenile">Yenile</button></div></div>
     <div id="gOzet" class="gozet"></div><div id="gYok"></div><div id="gList"></div><p class="note" id="gMsg" aria-live="polite"></p>
+  </details>
+  <details id="duy" data-kilit="1">
+    <summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Duyurular<span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><i>Kilitli</i></span></summary>
+    <p class="note">Yazdığın duyuru herkesin ekranında en üstte <b>sarı ikaz bandında</b> sürekli akar ve telefonlara bildirim gider. Sen kaldırana kadar orada kalır.</p>
+    <label class="sqlab">Duyuru<textarea id="duyMetin" maxlength="300" rows="3" placeholder="Örn. Yarın 9:00'da sayım var, C rafına dokunmayın"></textarea></label>
+    <div class="duyb"><small id="duySay">0 / 300</small><button class="btn p" type="button" id="duyYay">Bantta yayınla</button></div>
+    <h4 class="duyh">Şu an bantta</h4><div id="duyL"></div>
   </details>
   <details id="etk">
     <summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h2.5v2.5H18zM14 19.5h2" fill="currentColor"/></svg></span>Raf etiketleri (QR)</summary>
@@ -919,13 +939,13 @@ function mesajEkle(op){const k=mesajOku();k.push(op);mesajYaz(k);setTimeout(bulu
 async function bulutEsitle(){const url=bulutUrl();if(!url||bulutMesgul)return;if(navigator.onLine===false){bulutHata="internet yok";renderList();return}
   bulutMesgul=true;renderList();const post=async b=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)});return r.json()};
   try{let d;const mk=mesajOku();
-    if(mk.length){d=await post({kullanici:"",h:"",ops:mk});if(d&&d.ok){mesajYaz(mesajOku().slice(mk.length));sorularGuncelle(d.sorular,d.simdi)}}
+    if(mk.length){d=await post({kullanici:"",h:"",ops:mk});if(d&&d.ok){mesajYaz(mesajOku().slice(mk.length));sorularGuncelle(d.sorular,d.simdi);duyuruGuncelle(d)}}
     let k=kuyrukOku();
     if(k.length){const kim=[...k].reverse().find(x=>x.k)?.k||aktifKimlik()||{};
       d=await post({kullanici:kim.ad||"",h:kim.h||"",ops:k.map(x=>x.op)});
-      if(d&&d.ok===false&&d.hata==="yetki"){try{const r2=await fetch(url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(bulutVer)+"&t="+Date.now());const d2=await r2.json();sorularGuncelle(d2.sorular,d2.simdi);if(!d2.ayni&&d2.ver!==bulutVer)bulutUygula(d2)}catch(e){}bulutHata="göndermek için giriş yap";bulutMesgul=false;renderList();return}
-      const kalan=kuyrukOku();kuyrukYaz(kalan.slice(k.length));sorularGuncelle(d.sorular,d.simdi)}
-    else if(!d||d.ok===false){const r=await fetch(url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(bulutVer)+"&t="+Date.now());d=await r.json();sorularGuncelle(d.sorular,d.simdi);
+      if(d&&d.ok===false&&d.hata==="yetki"){try{const r2=await fetch(url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(bulutVer)+"&t="+Date.now());const d2=await r2.json();sorularGuncelle(d2.sorular,d2.simdi);duyuruGuncelle(d2);if(!d2.ayni&&d2.ver!==bulutVer)bulutUygula(d2)}catch(e){}bulutHata="göndermek için giriş yap";bulutMesgul=false;renderList();return}
+      const kalan=kuyrukOku();kuyrukYaz(kalan.slice(k.length));sorularGuncelle(d.sorular,d.simdi);duyuruGuncelle(d)}
+    else if(!d||d.ok===false){const r=await fetch(url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(bulutVer)+"&t="+Date.now());d=await r.json();sorularGuncelle(d.sorular,d.simdi);duyuruGuncelle(d);
       if(d.ayni||d.ver===bulutVer){bulutHata="";bulutSon=Date.now();bulutMesgul=false;renderList();return}
       if(d.ok&&!(d.prods||[]).length&&!d.plan&&!(d.users||[]).length&&(prods.length||plan)){
         if(aktif){bulutMesgul=false;bulutEkle({t:"users",users:kullanicilar()});bulutEkle({t:"plan",plan});bulutEkle({t:"hepsi",prods});return}
@@ -1191,6 +1211,30 @@ function canliCiz(){const m=$("map");if(!m)return;const eski=m.querySelector("#c
       <g transform="translate(${cx} ${ust?Y-1:Y+H+1}) scale(1.7)"><g class="cs-pin"><path d="${ust?"M0 0c-2-3.4-6.2-6.4-6.2-10.4a6.2 6.2 0 0 1 12.4 0c0 4-4.2 7-6.2 10.4z":"M0 0c-2 3.4-6.2 6.4-6.2 10.4a6.2 6.2 0 0 0 12.4 0c0-4-4.2-7-6.2-10.4z"}" fill="#e5484d" stroke="#fff" stroke-width="1.1"/><text x="0" y="${ust?-7.6:13.2}" text-anchor="middle" class="cs-q">?</text></g></g>
       <text x="${tx}" y="${ust?Y-27:Y+H+38}" text-anchor="middle" class="cs-t">${esc(ad)}</text></g>`}
   if(h)m.insertAdjacentHTML("beforeend",`<g id="canli" pointer-events="none">${h}</g>`)}
+
+/* ---------- duyuru ikaz bandı ---------- */
+var DUY=[];try{DUY=JSON.parse(localStorage.getItem("rafta-duyuru")||"[]")||[]}catch(e){DUY=[]}
+function duyuruGuncelle(d){if(!d||!Array.isArray(d.duyurular))return;const eski=new Set(DUY.map(x=>x.id)),yeni=d.duyurular.filter(x=>!eski.has(x.id));DUY=d.duyurular;
+  try{localStorage.setItem("rafta-duyuru",JSON.stringify(DUY))}catch(e){}
+  if(yeni.length&&duyuruGuncelle.hazir){bip("soru");if(navigator.vibrate)try{navigator.vibrate([80,60,80])}catch(e){}}
+  duyuruGuncelle.hazir=true;ikazCiz(yeni.length>0);duyListeCiz()}
+function ikazCiz(gir){const b=$("ikaz");if(!DUY.length){b.hidden=true;b.dataset.m="";$("ikzT").innerHTML="";return}
+  const imza=DUY.map(x=>x.id+x.metin).join("|");if(b.dataset.m===imza&&!b.hidden)return;b.dataset.m=imza;
+  const parca=DUY.map(x=>`<span class="ikzm"><b>${esc(x.metin)}</b>${x.yazan?`<small>— ${esc(x.yazan)}</small>`:""}</span>`).join('<span class="ikzs" aria-hidden="true">◆</span>');
+  $("ikzT").innerHTML=`<div class="ikzk">${parca}<span class="ikzs" aria-hidden="true">◆</span></div><div class="ikzk" aria-hidden="true">${parca}<span class="ikzs">◆</span></div>`;
+  b.setAttribute("aria-label","Duyuru: "+DUY.map(x=>x.metin).join(". "));b.hidden=false;
+  if(gir){b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
+  requestAnimationFrame(()=>{const k=$("ikzT").firstElementChild;if(k)$("ikzT").style.animationDuration=Math.max(9,k.scrollWidth/75)+"s"})}
+function duyListeCiz(){const L=$("duyL");if(!L)return;L.innerHTML=DUY.length?DUY.map(x=>`<div class="duyk"><div><b>${esc(x.metin)}</b><small>${esc(x.yazan||"Yönetim")}${x.zaman?" · "+once(x.zaman):""}</small></div><button class="btn" type="button" data-dk="${esc(x.id)}">Kaldır</button></div>`).join(""):`<p class="note">Şu an bantta duyuru yok.</p>`}
+$("duyMetin").addEventListener("input",()=>{$("duySay").textContent=$("duyMetin").value.length+" / 300"});
+$("duyYay").onclick=()=>{const m=$("duyMetin").value.trim();if(m.length<3){toast("Duyuru metnini yaz");$("duyMetin").focus();return}if(!bulutUrl()){toast("Duyuru için bulut bağlantısı gerekiyor");return}
+  const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);DUY=[{id,metin:m,yazan:aktif||"",zaman:Date.now()}].concat(DUY);
+  try{localStorage.setItem("rafta-duyuru",JSON.stringify(DUY))}catch(e){}ikazCiz(true);duyListeCiz();
+  bulutEkle({t:"duyuru",d:{id,metin:m,cid:cihazId()}});$("duyMetin").value="";$("duySay").textContent="0 / 300";toast("Duyuru bantta yayınlandı 📢")};
+$("duyL").addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(!b)return;const id=b.dataset.dk;DUY=DUY.filter(x=>x.id!==id);
+  try{localStorage.setItem("rafta-duyuru",JSON.stringify(DUY))}catch(e){}ikazCiz();duyListeCiz();bulutEkle({t:"duyuruKaldir",id});toast("Duyuru banttan kaldırıldı")});
+$("duy").addEventListener("toggle",()=>{if($("duy").open)duyListeCiz()});
+ikazCiz(false);addEventListener("resize",()=>{const b=$("ikaz");if(b&&!b.hidden){b.dataset.m="";ikazCiz(false)}});
 /* ---------- menü ve sayfalar ---------- */
 const MS=$("mSayfa"),MDS=[...MS.querySelectorAll("details")];var acikSayfa=null;
 const sayfaAd=d=>{const s=d.querySelector("summary").cloneNode(true);s.querySelectorAll(".si,.lk").forEach(x=>x.remove());return s.textContent.trim()};

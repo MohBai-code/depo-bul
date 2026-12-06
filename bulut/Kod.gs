@@ -4,7 +4,8 @@
  * Dağıt > Yeni dağıtım > Web uygulaması olarak yayınlayın.
  * "Urunler" sayfasını Excel gibi düzenleyebilirsiniz; telefonlar değişikliği alır.
  */
-const SH_U = 'Urunler', SH_A = 'Ayar', SH_S = 'Sorular', SH_C = 'Cihazlar';
+const SH_U = 'Urunler', SH_A = 'Ayar', SH_S = 'Sorular', SH_C = 'Cihazlar', SH_D = 'Duyurular';
+const DCOLS = ['id', 'metin', 'yazan', 'zaman', 'aktif'];
 const SCOLS = ['id', 'urunId', 'urun', 'yer', 'soran', 'zaman', 'durum', 'adet', 'cevaplayan', 'cevapZaman', 'kapali', 'cihaz', 'istenen'];
 const CCOLS = ['cihaz', 'token', 'tip', 'ad', 'zaman'];
 const FB_PROJE = 'koray-rafta', UYG_ADRES = 'https://mohbai-code.github.io/depo-bul/';
@@ -66,9 +67,9 @@ function durum_(v) {
   try { users = a.kullanicilar ? JSON.parse(a.kullanicilar) : []; } catch (e) {}
   const govde = { plan: plan, prods: urunler_(), users: users };
   const ver = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(govde), Utilities.Charset.UTF_8));
-  const sorular = sorular_(), simdi = Date.now();
-  if (v && v === ver) return { ok: true, ver: ver, ayni: true, sorular: sorular, simdi: simdi };
-  return Object.assign({ ok: true, ver: ver, sorular: sorular, simdi: simdi }, govde);
+  const sorular = sorular_(), simdi = Date.now(), duyurular = duyurular_();
+  if (v && v === ver) return { ok: true, ver: ver, ayni: true, sorular: sorular, simdi: simdi, duyurular: duyurular };
+  return Object.assign({ ok: true, ver: ver, sorular: sorular, simdi: simdi, duyurular: duyurular }, govde);
 }
 function cevap_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
@@ -90,7 +91,7 @@ function gecmis_(gun) {
   }
   return { ok: true, gun: gun, simdi: Date.now(), gecmis: out };
 }
-const SERBEST = { kayit: true,  soru: 1, cevap: 1, kapat: 1 };
+const SERBEST = { kayit: true, soru: 1, cevap: 1, kapat: 1 };
 function soruIslem_(op) {
   const s = sayfa_(SH_S, SCOLS), simdi = new Date();
   if (op.t === 'soru' && op.s && op.s.id) {
@@ -135,6 +136,8 @@ function doPost(e) {
         const v = s.getDataRange().getValues(); let bulundu = false;
         for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(op.p.id)) { s.getRange(i + 1, 1, 1, COLS.length).setValues([satir(op.p)]); bulundu = true; break; }
         if (!bulundu) s.appendRow(satir(op.p));
+      } else if (op.t === 'duyuru' && op.d) { duyuruEkle_(op, kim);
+      } else if (op.t === 'duyuruKaldir' && op.id) { duyuruKaldir_(op.id);
       } else if (op.t === 'sil' && op.id) {
         const v = s.getDataRange().getValues();
         for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(op.id)) s.deleteRow(i + 1);
@@ -203,4 +206,30 @@ function bildirimDene() {
   CacheService.getScriptCache().remove('fcm_erisim'); erisimAnahtari_();
   bildirimKuyruk_.push({ baslik: 'Koray - Rafta', metin: 'Bildirimler çalışıyor ✓', etiket: 'deneme', tur: 'deneme' });
   bildirimGonder_(); console.log('Tamam. Kayıtlı cihaz sayısı: ' + Math.max(0, sayfa_(SH_C, CCOLS).getLastRow() - 1));
+}
+
+/* ---------- Duyurular (yönetici kaldırana kadar ikaz bandında akar) ---------- */
+function duyuruSatirlari_() {
+  const s = sayfa_(SH_D, DCOLS), son = s.getLastRow();
+  if (son < 2) return { s: s, bas: 2, v: [] };
+  const bas = Math.max(2, son - 199);
+  return { s: s, bas: bas, v: s.getRange(bas, 1, son - bas + 1, DCOLS.length).getValues() };
+}
+function duyurular_() {
+  const { v } = duyuruSatirlari_(), out = [];
+  for (let i = v.length - 1; i >= 0 && out.length < 10; i--) {
+    const r = v[i]; if (!r[0] || String(r[4]) === 'hayir') continue;
+    out.push({ id: String(r[0]), metin: String(r[1]), yazan: String(r[2]), zaman: r[3] instanceof Date ? r[3].getTime() : 0 });
+  }
+  return out;
+}
+function duyuruEkle_(op, kim) {
+  const d = op.d, metin = String(d.metin || '').trim().slice(0, 300); if (!metin || !d.id) return;
+  const { v } = duyuruSatirlari_(); if (v.some(r => String(r[0]) === String(d.id))) return;
+  sayfa_(SH_D, DCOLS).appendRow([String(d.id), metin, kim || '', new Date(), 'evet']);
+  bildirimKuyruk_.push({ haric: String(d.cid || ''), baslik: '📢 Duyuru · ' + (kim || 'Yönetim'), metin: metin.slice(0, 140), etiket: 'd' + d.id, tur: 'duyuru' });
+}
+function duyuruKaldir_(id) {
+  const { s, bas, v } = duyuruSatirlari_();
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(id)) s.getRange(bas + i, 5).setValue('hayir');
 }
