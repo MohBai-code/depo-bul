@@ -6,7 +6,7 @@
  */
 const SH_U = 'Urunler', SH_A = 'Ayar', SH_S = 'Sorular', SH_C = 'Cihazlar', SH_D = 'Duyurular';
 const DCOLS = ['id', 'metin', 'yazan', 'zaman', 'aktif'];
-const SH_F = 'Fisler', FCOLS = ['id', 'no', 'firma', 'kalemler', 'not', 'olusturan', 'zaman', 'durum', 'hazirlayan', 'basladi', 'bitti', 'cihaz', 'guncelleme'];
+const SH_F = 'Fisler', FCOLS = ['id', 'no', 'firma', 'kalemler', 'not', 'olusturan', 'zaman', 'durum', 'hazirlayan', 'basladi', 'bitti', 'cihaz', 'guncelleme', 'sevkeden'];
 const SCOLS = ['id', 'urunId', 'urun', 'yer', 'soran', 'zaman', 'durum', 'adet', 'cevaplayan', 'cevapZaman', 'kapali', 'cihaz', 'istenen'];
 const CCOLS = ['cihaz', 'token', 'tip', 'ad', 'zaman'];
 const FB_PROJE = 'koray-rafta', UYG_ADRES = 'https://mohbai-code.github.io/depo-bul/';
@@ -77,6 +77,7 @@ function cevap_(o) { return ContentService.createTextOutput(JSON.stringify(o)).s
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.gecmis) return cevap_(gecmis_(Number(p.gun) || 7));
+  if (p.fisgecmis) return cevap_(fisGecmis_(Number(p.gun) || 30));
   // Okuma: telefonlar birbirini beklemesin diye kilitsiz
   return cevap_(durum_(p.v));
 }
@@ -248,7 +249,7 @@ function fisNesne_(r) {
   const zz = x => x instanceof Date ? x.getTime() : (x ? Number(x) || Date.parse(x) || 0 : 0);
   let k = []; try { k = JSON.parse(r[3] || '[]'); } catch (e) {}
   return { id: String(r[0]), no: Number(r[1]) || 0, firma: String(r[2]), kalemler: k, not: String(r[4] || ''), olusturan: String(r[5] || ''), zaman: zz(r[6]),
-    durum: String(r[7] || 'bekliyor'), hazirlayan: String(r[8] || ''), basladi: zz(r[9]), bitti: zz(r[10]) };
+    durum: String(r[7] || 'bekliyor'), hazirlayan: String(r[8] || ''), basladi: zz(r[9]), bitti: zz(r[10]), kapandi: zz(r[12]), sevkeden: String(r[13] || '') };
 }
 function fisler_() {
   const { v } = fisSatirlari_(), out = [];
@@ -277,8 +278,8 @@ function fisIslem_(op, kim) {
   }
   if (!r) return;
   const durum = String(r[7] || 'bekliyor'), ad = String(op.ad || '').slice(0, 30);
-  if (op.t === 'fisIptal') yaz(8, ['iptal']);
-  else if (op.t === 'fisSevk') yaz(8, ['sevk']);
+  if (op.t === 'fisIptal') { yaz(8, ['iptal']); yaz(13, [simdi, kim]); }
+  else if (op.t === 'fisSevk') { yaz(8, ['sevk']); yaz(13, [simdi, kim]); }
   else if (op.t === 'fisBasla' && (durum === 'bekliyor' || durum === 'hazirlaniyor')) yaz(8, ['hazirlaniyor', ad, simdi]);
   else if (op.t === 'fisBirak' && durum === 'hazirlaniyor') yaz(8, ['bekliyor', '', '']);
   else if (op.t === 'fisBitti' && (durum === 'bekliyor' || durum === 'hazirlaniyor')) {
@@ -290,4 +291,18 @@ function fisIslem_(op, kim) {
     const eksik = k.filter(x => (x.k || 0) < x.i).length;
     if (r[11]) bildirimKuyruk_.push({ sadece: String(r[11]), baslik: (eksik ? '⚠️' : '✅') + ' Fiş #' + r[1] + ' hazır · ' + r[2], metin: (ad || 'Depo') + ' hazırladı' + (eksik ? ' · ' + eksik + ' kalem eksik' : ' · hepsi tam'), etiket: 'f' + id, tur: 'fis' });
   }
+}
+
+// Sevk edilen / iptal edilen fişlerin geçmişi (en fazla 180 gün, 3000 fiş)
+function fisGecmis_(gun) {
+  gun = Math.min(180, Math.max(1, gun));
+  const s = sayfa_(SH_F, FCOLS), son = s.getLastRow(), sinir = Date.now() - gun * 864e5, out = [];
+  if (son >= 2) {
+    const bas = Math.max(2, son - 2999), v = s.getRange(bas, 1, son - bas + 1, FCOLS.length).getValues();
+    for (let i = v.length - 1; i >= 0; i--) {
+      const d = String(v[i][7] || ''); if (!v[i][0] || (d !== 'sevk' && d !== 'iptal')) continue;
+      const f = fisNesne_(v[i]), z = f.kapandi || f.bitti || f.zaman; if (z < sinir) continue; out.push(f);
+    }
+  }
+  return { ok: true, gun: gun, fisler: out };
 }
