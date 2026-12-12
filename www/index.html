@@ -413,6 +413,7 @@ body.sayfada{overflow:hidden}
   </div></div>
 </main>
 <script>
+try{localStorage.removeItem("rafta-katalog")}catch(e){}
 try{if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==="android")document.documentElement.classList.add("capand")}catch(e){}
 {
 const SAMPLE_PLAN={surum:4,cols:45,rows:46,giris:{x:35,y:36},
