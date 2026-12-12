@@ -6,7 +6,6 @@
  */
 const SH_U = 'Urunler', SH_A = 'Ayar', SH_S = 'Sorular', SH_C = 'Cihazlar', SH_D = 'Duyurular';
 const DCOLS = ['id', 'metin', 'yazan', 'zaman', 'aktif'];
-const SH_K = 'Katalog', KCOLS = ['stok_kodu', 'stok_adi', 'barkod'];
 const SH_F = 'Fisler', FCOLS = ['id', 'no', 'firma', 'kalemler', 'not', 'olusturan', 'zaman', 'durum', 'hazirlayan', 'basladi', 'bitti', 'cihaz', 'guncelleme', 'sevkeden'];
 const SCOLS = ['id', 'urunId', 'urun', 'yer', 'soran', 'zaman', 'durum', 'adet', 'cevaplayan', 'cevapZaman', 'kapali', 'cihaz', 'istenen'];
 const CCOLS = ['cihaz', 'token', 'tip', 'ad', 'zaman'];
@@ -69,9 +68,9 @@ function durum_(v) {
   try { users = a.kullanicilar ? JSON.parse(a.kullanicilar) : []; } catch (e) {}
   const govde = { plan: plan, prods: urunler_(), users: users };
   const ver = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(govde), Utilities.Charset.UTF_8));
-  const sorular = sorular_(), simdi = Date.now(), duyurular = duyurular_(), fisler = fisler_(), katalogVer = PropertiesService.getScriptProperties().getProperty('KATALOG_VER') || '';
-  if (v && v === ver) return { ok: true, ver: ver, ayni: true, sorular: sorular, simdi: simdi, duyurular: duyurular, fisler: fisler, katalogVer: katalogVer };
-  return Object.assign({ ok: true, ver: ver, sorular: sorular, simdi: simdi, duyurular: duyurular, fisler: fisler, katalogVer: katalogVer }, govde);
+  const sorular = sorular_(), simdi = Date.now(), duyurular = duyurular_(), fisler = fisler_();
+  if (v && v === ver) return { ok: true, ver: ver, ayni: true, sorular: sorular, simdi: simdi, duyurular: duyurular, fisler: fisler };
+  return Object.assign({ ok: true, ver: ver, sorular: sorular, simdi: simdi, duyurular: duyurular, fisler: fisler }, govde);
 }
 function cevap_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
@@ -79,7 +78,6 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.gecmis) return cevap_(gecmis_(Number(p.gun) || 7));
   if (p.fisgecmis) return cevap_(fisGecmis_(Number(p.gun) || 30));
-  if (p.katalog) return cevap_(katalogOku_());
   // Okuma: telefonlar birbirini beklemesin diye kilitsiz
   return cevap_(durum_(p.v));
 }
@@ -141,7 +139,6 @@ function doPost(e) {
         const v = s.getDataRange().getValues(); let bulundu = false;
         for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(op.p.id)) { s.getRange(i + 1, 1, 1, COLS.length).setValues([satir(op.p)]); bulundu = true; break; }
         if (!bulundu) s.appendRow(satir(op.p));
-      } else if (op.t === 'katalog' && Array.isArray(op.satirlar)) { katalogYaz_(op.satirlar, kim);
       } else if (op.t === 'fis' || op.t === 'fisIptal' || op.t === 'fisSevk') { fisIslem_(op, kim);
       } else if (op.t === 'duyuru' && op.d) { duyuruEkle_(op, kim);
       } else if (op.t === 'duyuruKaldir' && op.id) { duyuruKaldir_(op.id);
@@ -308,24 +305,4 @@ function fisGecmis_(gun) {
     }
   }
   return { ok: true, gun: gun, fisler: out };
-}
-
-/* ---------- Netsis stok listesi (katalog): stok kodu, stok adı, barkod ---------- */
-function katalogYaz_(satirlar, kim) {
-  const temiz = [], gor = {};
-  satirlar.slice(0, 60000).forEach(r => {
-    const kod = String(r[0] || '').trim().slice(0, 60), ad = String(r[1] || '').trim().slice(0, 150), bk = String(r[2] || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    if (!kod || gor[kod]) return; gor[kod] = 1; temiz.push([kod, ad, bk]);
-  });
-  if (!temiz.length) return;
-  const s = sayfa_(SH_K, KCOLS);
-  if (s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, KCOLS.length).clearContent();
-  s.getRange(2, 1, temiz.length, KCOLS.length).setNumberFormat('@').setValues(temiz);
-  PropertiesService.getScriptProperties().setProperty('KATALOG_VER', Date.now().toString(36) + '-' + temiz.length);
-  PropertiesService.getScriptProperties().setProperty('KATALOG_KIM', String(kim || ''));
-}
-function katalogOku_() {
-  const pr = PropertiesService.getScriptProperties(), s = sayfa_(SH_K, KCOLS), son = s.getLastRow();
-  const v = son >= 2 ? s.getRange(2, 1, son - 1, KCOLS.length).getDisplayValues().filter(r => r[0]) : [];
-  return { ok: true, ver: pr.getProperty('KATALOG_VER') || '', kim: pr.getProperty('KATALOG_KIM') || '', satirlar: v };
 }
